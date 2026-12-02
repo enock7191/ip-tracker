@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP TRACKER</title>
+<style>
+body {
+  margin: 0;
+  background: #07111f;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+.container {
+  background: #122238;
+  padding: 30px;
+  border-radius: 15px;
+  width: 85%;
+  max-width: 430px;
+  text-align: center;
+}
+h1 { color: #35e69a; }
+button {
+  background: #16a36a;
+  color: white;
+  border: 0;
+  padding: 14px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+#result {
+  margin-top: 20px;
+  text-align: left;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>IP TRACKER</h1>
+  <p>Visitor IP & Approximate Location Checker</p>
+
+  <p>
+    If you agree, this page will request your public
+    IP address and approximate location using ipapi.co.
+    The information will be displayed on this page.
+  </p>
+
+  <button onclick="getInfo()">I AGREE & CONTINUE</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+async function getInfo() {
+  const result = document.getElementById("result");
+  result.innerHTML = "Checking your information...";
+
+  try {
+    const response = await fetch("https://ipapi.co/json/");
+    if (!response.ok) throw new Error("Request failed");
+
+    const data = await response.json();
+
+    if (data.error) throw new Error("Location lookup unavailable");
+
+    result.innerHTML = `
+      <h3>Information shared by your browser</h3>
+      <p><b>Public IP:</b> ${data.ip || "Unavailable"}</p>
+      <p><b>City:</b> ${data.city || "Unavailable"}</p>
+      <p><b>Region:</b> ${data.region || "Unavailable"}</p>
+      <p><b>Country:</b> ${data.country_name || "Unavailable"}</p>
+      <p><b>Timezone:</b> ${data.timezone || "Unavailable"}</p>
+      <p><b>Accuracy:</b> Approximate location only</p>
+    `;
+  } catch (error) {
+    result.textContent =
+      "Unable to retrieve information. Please try again.";
+  }
+}
+</script>
+</body>
+</html>
